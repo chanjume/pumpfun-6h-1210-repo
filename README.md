@@ -16,20 +16,20 @@ position at the first modest profit, and lets the other half run behind a traili
 **Entry** (decided within 4 slots of the CreateEvent):
 - The creator put 0.02–2.0 SOL of their own in and has not sold yet.
 - Only 1–2 other wallets bought in first — a launch swarmed by many wallets in its
-  opening slots is usually the creator's own cluster about to dump.
-- Price has not already run more than 3x off its create price; real SOL reserve 0.3–30.
+  opening slots is usually the creator's own cluster about to dump — and their buys
+  total at least 0.5 SOL.
+- Price has not already run more than 3x off its create price; real SOL reserve 2.5–30.
 
 **Exits**:
-- First profit at +12% over cost: sell half, the rest becomes a runner.
+- First profit at +12% over cost: sell 75%, the rest becomes a runner.
 - Runner trailing stop: 20% below its best value once up 12%.
-- Hard stop: −10% under cost. Clock: out after 30 slots held.
+- Hard stop: −6% under cost. Clock: out after 30 slots held.
 - Creator sells: out at once. No trade for 60 slots: out (dead curve).
 
-Stakes are 0.08 SOL, so every round trip clears the 0.01 SOL guardrail bar by a wide
-margin, and the bot trades hundreds of launches, so the 20-coin / 200-fill bar is met
-by real trading, not probes. Fees are ~1.25% of curve fees plus 105,000 lamports of tx
-fees per leg, about 1.5% of stake per round trip — the +12% first profit target clears
-that several times over.
+Stakes are 0.1 SOL (capped at 1% of the real SOL reserve), so every round trip clears
+the 0.01 SOL guardrail bar by a wide margin. Fees are ~1.25% of curve fees plus 105,000
+lamports of tx fees per leg, about 1.5% of stake per round trip — the +12% first profit
+target clears that several times over.
 
 Fully deterministic: no clock, no randomness, no environment reads — every decision is
 a pure function of the batch stream and the fixed parameters in `strategy.ts`.
