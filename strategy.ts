@@ -94,7 +94,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   skipIfDevSold: true,
   buySlippageBps: 10000,
   firstProfit: 0.12,
-  firstProfitShare: 0.5,
+  firstProfitShare: 0.0,
   stopLoss: 0.06,
   runnerTrail: 0.2,
   maxHoldSlots: 30,
@@ -128,6 +128,8 @@ interface Runner {
   txPaidLamports: bigint;
   bestValueLamports: bigint;
   tookFirstProfit: boolean;
+  /** True once the position has been up firstProfit (arms the trailing stop). */
+  armed: boolean;
   devSoldAtOpen: boolean;
 }
 
@@ -234,6 +236,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
             txPaidLamports: BigInt(f.tx_fee_lamports),
             bestValueLamports: 0n,
             tookFirstProfit: false,
+            armed: false,
             devSoldAtOpen: l?.devSold ?? false,
           });
         }
@@ -257,6 +260,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
             txPaidLamports: txFee,
             bestValueLamports: 0n,
             tookFirstProfit: false,
+            armed: false,
             devSoldAtOpen: l?.devSold ?? false,
           };
           runners.set(mint, r);
@@ -273,6 +277,9 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
 
         let exit = false;
         if (basis > 0n) {
+          if (!r.armed && value >= (basis * BigInt(Math.round((1 + p.firstProfit) * 10000))) / 10000n) {
+            r.armed = true;
+          }
           // First profit: bank half, let the rest run.
           if (!r.tookFirstProfit && value >= (basis * BigInt(Math.round((1 + p.firstProfit) * 10000))) / 10000n) {
             const part = (BigInt(pos.token_amount) * BigInt(Math.round(p.firstProfitShare * 10000))) / 10000n;
@@ -289,7 +296,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
           // Runner trailing stop, armed once the position has been up firstProfit.
           if (
             !exit &&
-            r.tookFirstProfit &&
+            r.armed &&
             r.bestValueLamports > 0n &&
             value <= (r.bestValueLamports * BigInt(Math.round((1 - p.runnerTrail) * 10000))) / 10000n
           ) {
