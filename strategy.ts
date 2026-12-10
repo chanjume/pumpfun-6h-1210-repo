@@ -85,7 +85,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   minBuySol: 0.005,
   minRealSol: 3.0,
   maxRealSol: 30,
-  minDevBuySol: 0.02,
+  minDevBuySol: 0.1,
   maxDevBuySol: 2.0,
   minOutsideBuyers: 1,
   minOutsideBuySol: 0.5,
