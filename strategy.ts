@@ -53,6 +53,8 @@ export interface LaunchParams {
   maxDevBuySol: number;
   /** Distinct non-creator buyers seen before entry: at least this many... */
   minOutsideBuyers: number;
+  /** ...and their buys must total at least this many SOL (real demand, not dust). */
+  minOutsideBuySol: number;
   /** ...and at most this many (a swarm in the opening slots smells bundled). */
   maxOutsideBuyers: number;
   /** Price now over the create price: at most this multiple. */
@@ -86,6 +88,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   minDevBuySol: 0.02,
   maxDevBuySol: 2.0,
   minOutsideBuyers: 1,
+  minOutsideBuySol: 0.5,
   maxOutsideBuyers: 2,
   maxRunup: 3.0,
   skipIfDevSold: true,
@@ -93,10 +96,10 @@ export const DEFAULT_PARAMS: LaunchParams = {
   firstProfit: 0.12,
   firstProfitShare: 0.5,
   stopLoss: 0.1,
-  runnerTrail: 0.3,
-  maxHoldSlots: 60,
+  runnerTrail: 0.2,
+  maxHoldSlots: 30,
   exitOnDevSell: true,
-  staleSlots: 120,
+  staleSlots: 60,
 };
 
 const LAMPORTS_PER_SOL = 1e9;
@@ -110,6 +113,7 @@ interface Launch {
   createVq: bigint;
   createVt: bigint;
   devBuyLamports: bigint;
+  outsideBuyLamports: bigint;
   devSold: boolean;
   outsideBuyers: Set<Pubkey>;
   complete: boolean;
@@ -173,6 +177,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
             createVq: BigInt(e.virtual_quote_reserves),
             createVt: BigInt(e.virtual_token_reserves),
             devBuyLamports: 0n,
+            outsideBuyLamports: 0n,
             devSold: false,
             outsideBuyers: new Set(),
             complete: false,
@@ -191,6 +196,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
               l.devBuyLamports += BigInt(e.sol_amount);
             } else if (!isDev) {
               l.outsideBuyers.add(e.user);
+              l.outsideBuyLamports += BigInt(e.sol_amount);
             }
           } else if (isDev) {
             l.devSold = true;
@@ -336,6 +342,7 @@ export function createStrategy(p: LaunchParams = DEFAULT_PARAMS): Bot {
           continue;
         }
         if (l.outsideBuyers.size < p.minOutsideBuyers || l.outsideBuyers.size > p.maxOutsideBuyers) continue;
+        if (Number(l.outsideBuyLamports) / LAMPORTS_PER_SOL < p.minOutsideBuySol) continue;
         const runup = priceOf(curve.virtual_quote_reserves, curve.virtual_token_reserves) / priceOf(l.createVq, l.createVt);
         if (!(runup <= p.maxRunup)) continue;
         // Size: stake, capped at 1% of the real SOL reserve.
