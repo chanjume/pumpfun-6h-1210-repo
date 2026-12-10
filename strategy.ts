@@ -89,7 +89,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   maxDevBuySol: 2.0,
   minOutsideBuyers: 1,
   minOutsideBuySol: 0.5,
-  maxOutsideBuyers: 3,
+  maxOutsideBuyers: 2,
   maxRunup: 3.0,
   skipIfDevSold: true,
   buySlippageBps: 10000,
