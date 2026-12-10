@@ -93,7 +93,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   maxRunup: 3.0,
   skipIfDevSold: true,
   buySlippageBps: 10000,
-  firstProfit: 0.08,
+  firstProfit: 0.12,
   firstProfitShare: 0.5,
   stopLoss: 0.06,
   runnerTrail: 0.2,
