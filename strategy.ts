@@ -83,7 +83,7 @@ export const DEFAULT_PARAMS: LaunchParams = {
   maxAgeSlots: 4,
   stakeSol: 0.1,
   minBuySol: 0.005,
-  minRealSol: 3.0,
+  minRealSol: 2.5,
   maxRealSol: 30,
   minDevBuySol: 0.02,
   maxDevBuySol: 2.0,
