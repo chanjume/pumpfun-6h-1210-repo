@@ -78,25 +78,25 @@ export interface LaunchParams {
 
 export const DEFAULT_PARAMS: LaunchParams = {
   minAgeSlots: 0,
-  maxAgeSlots: 4,
-  stakeSol: 0.12,
+  maxAgeSlots: 3,
+  stakeSol: 0.08,
   minBuySol: 0.005,
   minRealSol: 0.3,
   maxRealSol: 30,
-  minDevBuySol: 0.02,
+  minDevBuySol: 0.05,
   maxDevBuySol: 2.0,
   minOutsideBuyers: 1,
-  maxOutsideBuyers: 2,
+  maxOutsideBuyers: 1,
   maxRunup: 3.0,
   skipIfDevSold: true,
   buySlippageBps: 10000,
   firstProfit: 0.12,
-  firstProfitShare: 0.35,
+  firstProfitShare: 0.5,
   stopLoss: 0.1,
-  runnerTrail: 0.3,
-  maxHoldSlots: 90,
+  runnerTrail: 0.2,
+  maxHoldSlots: 30,
   exitOnDevSell: true,
-  staleSlots: 120,
+  staleSlots: 60,
 };
 
 const LAMPORTS_PER_SOL = 1e9;
